@@ -1,0 +1,132 @@
+---
+// Page « lien en bio » des comptes @frontkick.sport (TikTok, Instagram).
+// Mesure l'engagement par niveaux (visite, vote, clic programme, e-mail, PDF) dans Supabase.
+---
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Front Kick · MMA et sports de combat</title>
+<meta name="description" content="Débats, histoires de combattants et programme gratuit pour progresser.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/images/frontkick-emblem.png">
+<style is:global>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0E2A47;color:#fff;min-height:100vh;padding:28px 16px 40px}
+.wrap{max-width:460px;margin:0 auto}
+header{text-align:center;margin-bottom:22px}
+header img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #2BB3EA}
+h1{font-size:24px;font-weight:900;letter-spacing:.5px;margin-top:10px}
+.tag{color:#b9d3ea;font-size:15px;margin-top:4px}
+.card{background:#14365a;border:1px solid #1f4a75;border-radius:18px;padding:18px;margin-bottom:14px}
+.k{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#2BB3EA;text-transform:uppercase}
+h2{font-size:19px;font-weight:800;margin:6px 0 12px;line-height:1.25}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.btn{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:14px;cursor:pointer;width:100%;display:block;text-align:center;text-decoration:none}
+.c{background:#0E2A47;color:#fff;border:2px solid #2BB3EA}
+.c:active{transform:scale(.98)}
+.p{background:#2BB3EA;color:#0E2A47}
+.g{background:transparent;color:#fff;border:1px solid #3d6a96}
+.res{margin-top:6px}
+.bar{background:#0E2A47;border-radius:10px;margin-top:8px;overflow:hidden;position:relative;height:40px}
+.bar i{position:absolute;inset:0 auto 0 0;background:#2BB3EA55;display:block}
+.bar span{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 12px;font-weight:700}
+.small{font-size:13px;color:#b9d3ea;margin-top:10px;line-height:1.4}
+input,textarea{font:inherit;width:100%;border-radius:12px;border:1px solid #3d6a96;background:#0E2A47;color:#fff;padding:13px;margin-bottom:10px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+label.cb{display:flex;gap:8px;font-size:13px;color:#b9d3ea;margin-bottom:12px;align-items:flex-start}
+label.cb input{width:auto;margin:2px 0 0}
+.hide{display:none}
+.ok{color:#7be0a6;font-weight:700;margin-bottom:10px}
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;font-size:12px;color:#86a7c6;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="/images/frontkick-emblem.png" alt="Front Kick">
+  <h1>FRONT KICK</h1>
+  <p class="tag">Le MMA et les sports de combat, expliqués simplement</p>
+</header>
+
+<section class="card" id="vote">
+  <div class="k">🥊 Le débat du moment</div>
+  <h2 id="q"></h2>
+  <div class="choices" id="choices"></div>
+  <div class="res hide" id="res"></div>
+</section>
+
+<section class="card">
+  <div class="k">🎁 Gratuit</div>
+  <h2>Programme Front Kick 4 semaines</h2>
+  <p class="small" style="margin:0 0 12px">Un front kick plus rapide et plus puissant, en 4 semaines, sans matériel.</p>
+  <button class="btn p" id="getprog">Je le veux</button>
+  <form id="form" class="hide">
+    <input type="email" id="email" placeholder="Ton e-mail" required autocomplete="email">
+    <label class="cb"><input type="checkbox" id="consent" required> J'accepte de recevoir le programme et les nouveautés Front Kick par e-mail. Désinscription possible à tout moment.</label>
+    <button class="btn p" type="submit">Recevoir le programme</button>
+  </form>
+  <div id="done" class="hide">
+    <p class="ok">C'est bon, merci ! Ton programme est prêt :</p>
+    <a class="btn p" id="pdf" href="https://drive.google.com/file/d/1KilC6AFtAMdJ1rFHBpzRGNrYnD_brXwc/view" target="_blank" rel="noopener">📄 Ouvrir le programme</a>
+  </div>
+</section>
+
+<section class="card">
+  <div class="k">💡 À toi de jouer</div>
+  <h2>Quel combattant ou quel sujet tu veux voir ?</h2>
+  <form id="sform">
+    <textarea id="sug" maxlength="280" placeholder="Ex : l'histoire de Ngannou, boxe vs muay thaï…" required></textarea>
+    <button class="btn g" type="submit">Envoyer mon idée</button>
+  </form>
+  <p id="sdone" class="ok hide">Reçu ! Peut-être dans une prochaine vidéo 👊</p>
+</section>
+
+<section class="card">
+  <div class="k">📲 Suis Front Kick</div>
+  <div class="soc" style="margin-top:10px">
+    <a class="btn g" data-k="clic_tiktok" href="https://www.tiktok.com/@frontkick.sport" target="_blank" rel="noopener">TikTok</a>
+    <a class="btn g" data-k="clic_instagram" href="https://www.instagram.com/frontkick.sport" target="_blank" rel="noopener">Instagram</a>
+  </div>
+</section>
+
+<footer>© Front Kick · Ton e-mail sert uniquement à t'envoyer nos contenus. Il n'est jamais revendu.</footer>
+</div>
+
+<script is:inline>
+// ===== Débat du moment : changer ces 3 lignes pour un nouveau vote =====
+const DEBAT = {id:'islam-khamzat', q:'Qui gagne : Islam Makhachev ou Khamzat Chimaev ?', a:'Islam', b:'Khamzat'};
+// ======================================================================
+const SB='https://pbeldwbjgxjdcckbzcat.supabase.co', KEY='sb_publishable_OuyvaGa6JFEUNY4Dv3p6rg_gwy8OcnR';
+const H={'apikey':KEY,'Content-Type':'application/json'};
+const src=(new URLSearchParams(location.search).get('src')||'direct').slice(0,40);
+let vid=localStorage.getItem('fk_v'); if(!vid){vid=Math.random().toString(36).slice(2,12);localStorage.setItem('fk_v',vid)}
+function ev(kind,detail){return fetch(SB+'/rest/v1/events',{method:'POST',headers:H,body:JSON.stringify({kind,src,detail:detail||null,visitor:vid}),keepalive:true}).catch(()=>{})}
+ev('visite');
+
+const $=id=>document.getElementById(id);
+$('q').textContent=DEBAT.q;
+[DEBAT.a,DEBAT.b].forEach(c=>{const b=document.createElement('button');b.className='btn c';b.textContent=c;b.onclick=()=>vote(c);$('choices').appendChild(b)});
+async function results(mine){
+  let r=[];try{r=await (await fetch(SB+'/rest/v1/rpc/vote_results',{method:'POST',headers:H,body:JSON.stringify({q:DEBAT.id})})).json()}catch(e){}
+  const n={[DEBAT.a]:0,[DEBAT.b]:0};(r||[]).forEach(x=>{if(x.choix in n)n[x.choix]=Number(x.votes)});
+  const t=n[DEBAT.a]+n[DEBAT.b]||1;
+  $('choices').classList.add('hide');$('res').classList.remove('hide');
+  $('res').innerHTML=[DEBAT.a,DEBAT.b].map(c=>{const p=Math.round(n[c]*100/t);return `<div class="bar"><i style="width:${p}%"></i><span>${c}${c===mine?' ✓':''}<b>${p} %</b></span></div>`}).join('')+`<p class="small">${t} votes · Dis pourquoi en commentaire sous le post 👊</p>`;
+}
+async function vote(c){localStorage.setItem('fk_vote_'+DEBAT.id,c);await ev('vote',DEBAT.id+':'+c);results(c)}
+const prev=localStorage.getItem('fk_vote_'+DEBAT.id); if(prev)results(prev);
+
+$('getprog').onclick=()=>{ev('clic_programme');$('getprog').classList.add('hide');$('form').classList.remove('hide');$('email').focus()};
+$('form').onsubmit=async e=>{e.preventDefault();
+  const email=$('email').value.trim();
+  try{await fetch(SB+'/rest/v1/leads',{method:'POST',headers:H,body:JSON.stringify({email,src,consent:$('consent').checked})})}catch(e){}
+  ev('inscription');$('form').classList.add('hide');$('done').classList.remove('hide')};
+$('pdf').onclick=()=>ev('pdf');
+$('sform').onsubmit=e=>{e.preventDefault();ev('suggestion',$('sug').value.trim().slice(0,280));$('sform').classList.add('hide');$('sdone').classList.remove('hide')};
+document.querySelectorAll('[data-k]').forEach(a=>a.onclick=()=>ev(a.dataset.k));
+</script>
+</body>
+</html>
