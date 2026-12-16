@@ -96,8 +96,8 @@ footer{text-align:center;font-size:12px;color:#86a7c6;margin-top:18px}
 </div>
 
 <script is:inline>
-// ===== Débat du moment : changer ces 3 lignes pour un nouveau vote =====
-const DEBAT = {id:'islam-khamzat', q:'Qui gagne : Islam Makhachev ou Khamzat Chimaev ?', a:'Islam', b:'Khamzat'};
+// ===== Débat par défaut (si la base ne répond pas) =====
+let DEBAT = {id:'islam-khamzat', q:'Qui gagne : Islam Makhachev ou Khamzat Chimaev ?', a:'Islam', b:'Khamzat'};
 // ======================================================================
 const SB='https://pbeldwbjgxjdcckbzcat.supabase.co', KEY='sb_publishable_OuyvaGa6JFEUNY4Dv3p6rg_gwy8OcnR';
 const H={'apikey':KEY,'Content-Type':'application/json'};
@@ -107,8 +107,11 @@ function ev(kind,detail){return fetch(SB+'/rest/v1/events',{method:'POST',header
 ev('visite');
 
 const $=id=>document.getElementById(id);
-$('q').textContent=DEBAT.q;
-[DEBAT.a,DEBAT.b].forEach(c=>{const b=document.createElement('button');b.className='btn c';b.textContent=c;b.onclick=()=>vote(c);$('choices').appendChild(b)});
+function showDebat(){
+  $('q').textContent=DEBAT.q; $('choices').innerHTML='';
+  [DEBAT.a,DEBAT.b].forEach(c=>{const b=document.createElement('button');b.className='btn c';b.textContent=c;b.onclick=()=>vote(c);$('choices').appendChild(b)});
+  const prev=localStorage.getItem('fk_vote_'+DEBAT.id); if(prev)results(prev);
+}
 async function results(mine){
   let r=[];try{r=await (await fetch(SB+'/rest/v1/rpc/vote_results',{method:'POST',headers:H,body:JSON.stringify({q:DEBAT.id})})).json()}catch(e){}
   const n={[DEBAT.a]:0,[DEBAT.b]:0};(r||[]).forEach(x=>{if(x.choix in n)n[x.choix]=Number(x.votes)});
@@ -117,7 +120,12 @@ async function results(mine){
   $('res').innerHTML=[DEBAT.a,DEBAT.b].map(c=>{const p=Math.round(n[c]*100/t);return `<div class="bar"><i style="width:${p}%"></i><span>${c}${c===mine?' ✓':''}<b>${p} %</b></span></div>`}).join('')+`<p class="small">${t} votes · Dis pourquoi en commentaire sous le post 👊</p>`;
 }
 async function vote(c){localStorage.setItem('fk_vote_'+DEBAT.id,c);await ev('vote',DEBAT.id+':'+c);results(c)}
-const prev=localStorage.getItem('fk_vote_'+DEBAT.id); if(prev)results(prev);
+// Le débat de la semaine vient de la table « debats » (Supabase) ; sinon, on garde celui écrit plus haut.
+// Le débat de secours s'affiche tout de suite, puis est remplacé (3 s max d'attente).
+showDebat();
+(async()=>{try{const d=(await (await fetch(SB+'/rest/v1/rpc/debat_actuel',{method:'POST',headers:H,body:'{}',signal:AbortSignal.timeout(3000)})).json())[0];
+  if(d&&d.id&&d.id!==DEBAT.id){DEBAT.id=d.id;DEBAT.q=d.question;DEBAT.a=d.choix_a;DEBAT.b=d.choix_b;
+    $('res').classList.add('hide');$('choices').classList.remove('hide');showDebat()}}catch(e){}})();
 
 $('getprog').onclick=()=>{ev('clic_programme');$('getprog').classList.add('hide');$('form').classList.remove('hide');$('email').focus()};
 $('form').onsubmit=async e=>{e.preventDefault();
