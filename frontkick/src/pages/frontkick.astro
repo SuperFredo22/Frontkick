@@ -121,9 +121,11 @@ async function results(mine){
 }
 async function vote(c){localStorage.setItem('fk_vote_'+DEBAT.id,c);await ev('vote',DEBAT.id+':'+c);results(c)}
 // Le débat de la semaine vient de la table « debats » (Supabase) ; sinon, on garde celui écrit plus haut.
-(async()=>{try{const d=(await (await fetch(SB+'/rest/v1/rpc/debat_actuel',{method:'POST',headers:H,body:'{}'})).json())[0];
-  if(d&&d.id){DEBAT.id=d.id;DEBAT.q=d.question;DEBAT.a=d.choix_a;DEBAT.b=d.choix_b}}catch(e){}
-  showDebat()})();
+// Le débat de secours s'affiche tout de suite, puis est remplacé (3 s max d'attente).
+showDebat();
+(async()=>{try{const d=(await (await fetch(SB+'/rest/v1/rpc/debat_actuel',{method:'POST',headers:H,body:'{}',signal:AbortSignal.timeout(3000)})).json())[0];
+  if(d&&d.id&&d.id!==DEBAT.id){DEBAT.id=d.id;DEBAT.q=d.question;DEBAT.a=d.choix_a;DEBAT.b=d.choix_b;
+    $('res').classList.add('hide');$('choices').classList.remove('hide');showDebat()}}catch(e){}})();
 
 $('getprog').onclick=()=>{ev('clic_programme');$('getprog').classList.add('hide');$('form').classList.remove('hide');$('email').focus()};
 $('form').onsubmit=async e=>{e.preventDefault();
